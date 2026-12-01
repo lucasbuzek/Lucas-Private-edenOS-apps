@@ -3,13 +3,14 @@ on:
   push:
     branches:
       - 'seshat/pwa-recovery-20261029'
+      - 'seshat/comparator-parity-20261201'
     paths:
       - 'SESHAT/**'
       - '.github/workflows/seshat-pwa-candidate.yml'
   workflow_dispatch:
 jobs:
   test-and-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
