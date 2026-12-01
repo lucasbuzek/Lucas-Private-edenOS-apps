@@ -133,3 +133,19 @@ test("tampered inventory ledger backup is rejected without replacing local recor
   await expect(page.locator("#location-list")).toContainText("farm");
   await expect(page.locator("#location-list")).not.toContainText("forged-warehouse");
 });
+
+
+test("onboarding discovers capabilities and leads to real stock setup", async ({page})=>{
+  await page.goto("/");
+  await page.getByRole("button",{name:"Getting started & installation"}).click();
+  await expect(page.locator("#setup-checks")).toContainText("Local inventory database: opened");
+  await expect(page.locator("#setup-progress")).toContainText("Start by creating a location");
+  await page.getByRole("button",{name:"Create locations and products"}).click();
+  await page.getByLabel("Location identifier").fill("warehouse");
+  await page.getByRole("button",{name:"Add location"}).click();
+  await page.getByRole("button",{name:"Getting started & installation"}).click();
+  await expect(page.locator("#setup-progress")).toContainText("1 locations");
+  await expect(page.locator("#setup-progress")).toContainText("Add or import products");
+  await page.getByRole("button",{name:"Import catalogue or restore backup"}).click();
+  await expect(page.locator("#csv-file")).toBeVisible();
+});

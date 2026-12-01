@@ -10,6 +10,7 @@ const $ = id => document.getElementById(id);
 const num = n => new Intl.NumberFormat("en-ZA", { maximumFractionDigits: 3 }).format(n);
 const required = () => crypto.randomUUID();
 let db, ledger = createLedgerState(), catalogue = [], revision = 0, provenance = "local", savedAt = null, pending = null;
+let installPrompt = null, offlineStatus = "Checking offline shell";
 function message(text, error = false) {
   const el = $("notice"); el.hidden = false; el.textContent = text; el.classList.toggle("error", error);
 }
@@ -57,6 +58,7 @@ function renderOverview() {
 }
 function render() {
   renderOverview();
+  $("setup-progress").textContent = `${ledger.locations.length} locations · ${catalogue.length} products · ${ledger.events.length} posted movements. ` + (!ledger.locations.length ? "Start by creating a location." : !catalogue.length ? "Add or import products." : !ledger.events.length ? "Record opening stock when ready." : "Your local inventory is ready to use.");
   $("location-list").replaceChildren();
   for (const loc of ledger.locations) { const li = document.createElement("li"); li.textContent = loc; $("location-list").append(li); }
   options($("movement-product"),catalogue.map(p => [p.id,p.name+" ("+p.id+")"]));
@@ -74,6 +76,30 @@ function switchView(view) {
   document.querySelectorAll("[data-panel]").forEach(el => { el.hidden = el.dataset.panel !== view; });
   document.querySelectorAll("[data-page]").forEach(el => { el.classList.toggle("active",el.dataset.page===view); el.setAttribute("aria-current",el.dataset.page===view?"page":"false"); });
 }
+function standalone(){ return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+async function checkSetup(){
+  const list = $("setup-checks"); list.replaceChildren();
+  function item(label){const li=document.createElement("li");li.textContent=label;list.append(li);}
+  item(db ? "Local inventory database: opened" : "Local inventory database: unavailable or not yet opened");
+  item(window.isSecureContext && typeof crypto.randomUUID==="function" ? "Secure browser capabilities: available" : "Secure browser capabilities: unavailable — use HTTPS or localhost");
+  item(offlineStatus);
+  item(navigator.onLine ? "Network: browser online" : "Network: browser offline");
+  let durable = false;
+  try { durable = !!(await navigator.storage?.persisted?.()); } catch {}
+  item(durable ? "Persistent storage: granted by browser" : "Persistent storage: not confirmed — keep portable backups");
+  $("setup-persist").hidden = durable || typeof navigator.storage?.persist !== "function";
+  $("setup-install").hidden = standalone() || !installPrompt;
+  $("setup-install-help").textContent = standalone() ? "SESHAT is running in app mode." : installPrompt ? "Install using your browser's native app prompt." : "Continue in your browser, or use its Install app / Add to Home Screen command if available. Safari on iPhone/iPad: Share → Add to Home Screen. Installation is optional.";
+}
+window.addEventListener("beforeinstallprompt", event=>{event.preventDefault();installPrompt=event;void checkSetup();});
+window.addEventListener("appinstalled",()=>{installPrompt=null;void checkSetup();});
+document.querySelectorAll("[data-setup-go]").forEach(el=>el.addEventListener("click",()=>{switchView(el.dataset.setupGo);if(el.dataset.setupGo==="setup")void checkSetup();}));
+$("setup-check").addEventListener("click",()=>void checkSetup());
+$("setup-install").addEventListener("click",async()=>{
+  const prompt=installPrompt;if(!prompt)return;installPrompt=null;
+  try{await prompt.prompt();const choice=await prompt.userChoice;message(choice.outcome==="accepted"?"Browser accepted installation request.":"Installation declined; browser use remains available.");}catch(err){fail(err);}finally{void checkSetup();}
+});
+$("setup-persist").addEventListener("click",async()=>{try{const granted=await navigator.storage.persist();message(granted?"Browser granted persistent storage.":"Browser did not grant persistent storage; export a backup.");}catch(err){fail(err);}finally{void checkSetup();}});
 function movementInput(form) {
   const d = new FormData(form), productId=d.get("productId"), product=ledger.products[productId];
   if (!product) throw new Error("Choose a product.");
@@ -83,7 +109,7 @@ function movementInput(form) {
   else m.locationId=d.get("locationId");
   return m;
 }
-document.querySelectorAll("[data-page]").forEach(el=>el.addEventListener("click",()=>switchView(el.dataset.page)));
+document.querySelectorAll("[data-page]").forEach(el=>el.addEventListener("click",()=>{switchView(el.dataset.page);if(el.dataset.page==="setup")void checkSetup();}));
 $("filter-products").addEventListener("input",renderOverview);
 $("movement-type").addEventListener("change",()=>{
   $("to-location-label").hidden=$("movement-type").value!=="transfer";
@@ -178,7 +204,7 @@ $("csv-commit-button").addEventListener("click", async () => {
     message("Validated catalogue import committed to the local profile. No stock movements were posted.");
   } catch (err) { fail(err); }
 });
-function network(){ $("network-state").textContent=navigator.onLine?"Browser online":"Browser offline"; }
+function network(){ $("network-state").textContent=navigator.onLine?"Browser online":"Browser offline";void checkSetup(); }
 window.addEventListener("online",network);window.addEventListener("offline",network);
 async function start(){
   switchView("overview"); network();
@@ -198,7 +224,10 @@ async function start(){
         try{await commit(demoLedgerState,demoCatalogue.map(p=>({...p})),demoProvenance.kind);b.remove();message("Demonstration inventory loaded — not real business stock.");}catch(err){fail(err);}
       });
     }
-    if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(err=>message("Offline shell unavailable: "+err.message,true));
+    if("serviceWorker" in navigator && location.protocol!=="file:"){
+      navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{offlineStatus="Offline shell: service worker active";void checkSetup();}).catch(err=>{offlineStatus="Offline shell: unavailable — "+err.message;void checkSetup();message(offlineStatus,true);});
+    }else offlineStatus="Offline shell: unsupported in this browser context";
+    void checkSetup();
   }catch(err){
     fail(err);$("source-status").textContent="Local storage unavailable";
     document.querySelectorAll("form button[type='submit'],#post-movement,#import-button").forEach(el=>{el.disabled=true;});

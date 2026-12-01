@@ -15,6 +15,7 @@
       <div class="brand"><span class="brandicon">S</span><span><strong>SESHAT</strong><small>Stock &amp; Inventory</small></span></div>
       <nav aria-label="Workspace">
         <button type="button" class="nav active" data-page="overview">Overview</button>
+        <button type="button" class="nav" data-page="setup">Getting started &amp; installation</button>
         <button type="button" class="nav" data-page="catalogue">Catalogue &amp; locations</button>
         <button type="button" class="nav" data-page="movements">Stock movements</button>
         <button type="button" class="nav" data-page="backup">Backup &amp; restore</button>
@@ -26,9 +27,15 @@
       <main>
         <div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
         <section data-panel="overview">
-          <div class="hero"><div><span class="eyebrow">BUSINESS OPERATIONS / INVENTORY</span><h1>Know what is in stock.</h1><p>Trace every receipt, issue and transfer. Your local records remain on this device until you explicitly export them.</p></div><div class="hero-mark" aria-hidden="true">S</div></div>
+          <div class="hero"><div><span class="eyebrow">BUSINESS OPERATIONS / INVENTORY</span><h1>Know what is in stock.</h1><p>Trace every receipt, issue and transfer. Your local records remain on this device until you explicitly export them.</p><button type="button" data-setup-go="setup">Set up or install SESHAT</button></div><div class="hero-mark" aria-hidden="true">S</div></div>
           <div class="stats"><div class="stat"><span>Products</span><strong id="stat-products">0</strong><small>Catalogued SKUs</small></div><div class="stat"><span>Locations</span><strong id="stat-locations">0</strong><small>Storage points</small></div><div class="stat"><span>Movements</span><strong id="stat-movements">0</strong><small>Append-only records</small></div><div class="stat"><span>Low stock</span><strong id="stat-low">0</strong><small>Below reorder threshold</small></div></div>
           <div class="panel"><div class="panel-head"><div><h2>Stock overview</h2><p>On-hand counts derived from recorded movements</p></div><label class="sr" for="filter-products">Filter catalogue</label><input id="filter-products" placeholder="Search SKU, name or barcode" type="search"></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>SKU</th><th>On hand</th><th>Reorder at</th><th>Status</th></tr></thead><tbody id="overview-body"></tbody></table></div></div>
+        </section>
+        <section data-panel="setup" hidden>
+          <div class="sectionhead"><span class="eyebrow">WELCOME TO SESHAT</span><h1>Set up your inventory</h1><p>Use this browser or install SESHAT as an app. No Node.js, developer tools, AI account or separately installed database is required for this local workspace.</p></div>
+          <div class="panel"><h2>Device readiness</h2><ul id="setup-checks" aria-live="polite"></ul><div class="buttonrow"><button id="setup-check" type="button">Check again</button><button id="setup-install" type="button" class="primary" hidden>Install SESHAT</button><button id="setup-persist" type="button" hidden>Request durable storage</button></div><p id="setup-install-help" aria-live="polite"></p></div>
+          <div class="panel"><h2>Bring your inventory</h2><p id="setup-progress"></p><div class="buttonrow"><button type="button" data-setup-go="catalogue" class="primary">Create locations and products</button><button type="button" data-setup-go="backup">Import catalogue or restore backup</button><button type="button" data-setup-go="movements">Record opening stock</button><button type="button" data-setup-go="overview">Open inventory</button></div><p>Opening stock requires a confirmed receipt. Existing files are never scanned without your selection. Demo data is separate from real business stock.</p></div>
+          <div class="panel"><h2>Maintain your workspace</h2><p>Use backup and restore before changing browsers, devices or removing this app. Removing a home-screen icon may not remove browser data; clearing site data can permanently erase local records.</p><button type="button" data-setup-go="backup">Manage backup and recovery</button><p>Cloud synchronization and team accounts are not configured in this local candidate.</p></div>
         </section>
         <section data-panel="catalogue" hidden>
           <div class="sectionhead"><span class="eyebrow">INVENTORY SETUP</span><h1>Catalogue &amp; locations</h1><p>Add products and locations before recording stock. Duplicate SKUs and barcodes are rejected.</p></div>

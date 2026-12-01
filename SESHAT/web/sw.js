@@ -1,4 +1,4 @@
-const CACHE = "seshat-local-v1";
+const CACHE = "seshat-local-v2";
 const ASSETS = [
   "./", "./index.html", "./app.mjs", "./styles.css", "./manifest.webmanifest", "./icon.svg",
   "./src/domain/ledger.mjs", "./src/domain/queries.mjs", "./src/domain/catalogue.mjs", "./src/domain/csv-import.mjs",
