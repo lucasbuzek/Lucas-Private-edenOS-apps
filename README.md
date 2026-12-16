@@ -16,3 +16,8 @@
 Keep each project in its own established lineage. Preserve source history, Project Bible, LKG, current candidate, test evidence and provenance. Do not merge similarly named projects, flatten platform and app boundaries, or treat a private variant as a replacement for the normal application.
 
 Before moving a project, inspect its own Project Bible and handoff, verify the destination, copy and verify the complete source first, and only then remove the old copy. Do not delete nonempty project content as a cleanup shortcut.
+
+## Consolidated application custody
+
+- [CRESUS](https://github.com/lucasbuzek/CRESUS) is the dedicated current source repository. The 12 original InChat v1.2 and PWA design files formerly under `CRESUS/` are present there at the same relative paths and identical Git blob hashes. The [historical umbrella tree](https://github.com/lucasbuzek/Lucas-Private-edenOS-apps/tree/4f2a07e798e11b4d5308592786b3f666d1b3b979/CRESUS) is lineage, not a second working application.
+- [lucas-personal](https://github.com/lucasravensnest-star/lucas-personal) holds owner-specific personal context. Keep personal settings and deployment details separate from reusable application code and customer defaults. GitHub and the laptop are source co-masters; Dropbox is optional redundancy for selected projects only.
